@@ -63,8 +63,8 @@ setup(
         "blosc2",
         "acvl-utils==0.2",
         "dicom2nifti<2.6",
-        "torch==2.5.1",
-        "torchvision==0.20.1",
+        "torch>=2.6",
+        "torchvision>=0.21",
         "xgboost",
     ],
     extras_require={
