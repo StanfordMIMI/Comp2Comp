@@ -38,6 +38,15 @@ def _configure_libraries():
         except ImportError:
             pass
 
+    # torch >= 2.6 loads checkpoints with weights_only=True by default, which
+    # rejects the numpy metadata stored in nnU-Net checkpoints.
+    try:
+        from comp2comp.utils.torch_compat import allow_nnunet_checkpoint_globals
+
+        allow_nnunet_checkpoint_globals()
+    except ImportError:
+        pass
+
 
 _ENV_SETUP_DONE = False
 

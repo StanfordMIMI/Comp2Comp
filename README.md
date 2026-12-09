@@ -7,6 +7,7 @@
 | [**Installation**](#installation)
 | [**Basic Usage**](#basic_usage)
 | [**Inference Pipelines**](#basic_usage)
+| [**Troubleshooting**](#troubleshooting)
 | [**Contribute**](#contribute)
 | [**Citation**](#citation)
 
@@ -198,6 +199,20 @@ bin/C2C liver_spleen_pancreas -i <path/to/input/folder>
 <p align="center">
   <img src="figures/liver_spleen_pancreas_example.png" height="300">
 </p>
+
+
+## Troubleshooting
+<a name="troubleshooting"></a>
+
+### NVIDIA RTX 50-series (Blackwell) GPUs
+These GPUs need a PyTorch build for CUDA 12.8 or newer. After `pip install -e .`, replace the default PyTorch wheels with the CUDA 12.8 ones:
+```bash
+pip install --force-reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu128
+```
+With Python 3.9 this installs PyTorch 2.8. Check that the GPU is visible with `python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"`.
+
+### `Weights only load failed` when loading model weights
+PyTorch 2.6 changed `torch.load` to use `weights_only=True` by default. The nnU-Net checkpoints used by Comp2Comp store some numpy values next to the weights, which the safe loader rejects. Comp2Comp allowlists exactly those numpy types when it is imported (see `comp2comp/utils/torch_compat.py`), so this error should not appear when you run `bin/C2C`. If you load the checkpoints from your own code, call `comp2comp.utils.torch_compat.allow_nnunet_checkpoint_globals()` first. Avoid setting `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`, which turns the safe loader off for every file.
 
 
 ## Contribute
